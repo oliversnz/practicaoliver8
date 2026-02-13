@@ -2,7 +2,7 @@
     <div class="container">
         <h1>{{ isset($product) ? 'Editar' : 'Agregar' }} producto</h1>
 
-        <form method='POST' action={{ url('/products') }}
+        <form id="productForm" method='POST' action={{ url('/products') }}
             class="row g-3 needs-validation" novalidate enctype="multipart/form-data">
             @csrf
             <input type="hidden" name="id" value="{{ isset($product) ? $product->id : '' }}">
@@ -53,7 +53,7 @@
             />
 
             <div class="col-12">
-                <button class="btn btn-primary" type="submit">Guardar Producto</button>
+                <button id="submitProductButton" class="btn btn-primary" type="submit">Guardar Producto</button>
                 <a href="{{ route('products.index') }}" class="btn btn-secondary ms-2">Cancelar</a>
             </div>
         </form>
@@ -66,6 +66,46 @@
 
     @section('js')
         <script>
+            // Prevención de doble clic en el botón de guardar
+            document.addEventListener('DOMContentLoaded', function() {
+                const form = document.getElementById('productForm');
+                const submitButton = document.getElementById('submitProductButton');
+                const originalButtonText = submitButton.innerHTML;
+                let isSubmitting = false;
+
+                form.addEventListener('submit', function(e) {
+                    // Primero verificar validación HTML5
+                    if (!form.checkValidity()) {
+                        form.classList.add('was-validated');
+                        return; // Dejar que la validación HTML5 maneje esto
+                    }
+
+                    // Si ya se está enviando, prevenir el envío
+                    if (isSubmitting) {
+                        e.preventDefault();
+                        return false;
+                    }
+
+                    // Marcar como enviando
+                    isSubmitting = true;
+
+                    // Deshabilitar el botón
+                    submitButton.disabled = true;
+
+                    // Cambiar el texto del botón para dar feedback visual
+                    submitButton.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Guardando...';
+                });
+
+                // Rehabilitar el botón si la página se recarga (por ejemplo, por errores de validación)
+                window.addEventListener('pageshow', function(event) {
+                    if (event.persisted || performance.getEntriesByType("navigation")[0].type === 'back_forward') {
+                        isSubmitting = false;
+                        submitButton.disabled = false;
+                        submitButton.innerHTML = originalButtonText;
+                    }
+                });
+            });
+
             // Validación de formulario Bootstrap
             (function() {
                 'use strict';
