@@ -28,10 +28,22 @@ class ProductController extends Controller
      *
      * @return \Illuminate\View\View
      */
-    public function welcome()
+    public function welcome(Request $request)
     {
-        $products = Product::paginate(6);
-        return view("welcome-simple", compact('products'));
+        $search = trim($request->input('search', ''));
+
+        $query = Product::query();
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'LIKE', "%{$search}%")
+                  ->orWhere('price', 'LIKE', "%{$search}%");
+            });
+        }
+
+        $products = $query->orderBy('name')->paginate(6)->appends(['search' => $search]);
+
+        return view("welcome-simple", compact('products', 'search'));
     }
 
     public function index(Request $request)

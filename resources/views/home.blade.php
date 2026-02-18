@@ -28,21 +28,62 @@
         </div>
     </div>
 
-    <!-- Sección de Productos -->
-    <div class="row">
+    <!-- Encabezado y buscador -->
+    <div class="row mb-3">
         <div class="col-12">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h3 style="color: var(--verde-oscuro);">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+                <h3 class="mb-0" style="color: var(--verde-oscuro);">
                     <i class="bi bi-box-seam me-2"></i>Productos Disponibles
                 </h3>
                 <a href="{{ route('products.index') }}" class="btn btn-primary btn-sm">
-                    <i class="bi bi-grid me-1"></i> Ver Todos
+                    <i class="bi bi-grid me-1"></i>Ver Todos
                 </a>
             </div>
+
+            <!-- Barra de búsqueda -->
+            <form method="GET" action="{{ route('home') }}" id="searchForm">
+                <div class="input-group" style="max-width: 480px;">
+                    <span class="input-group-text" style="background: var(--verde-oscuro); border-color: var(--verde-oscuro);">
+                        <i class="bi bi-search" style="color: #fff;"></i>
+                    </span>
+                    <input
+                        type="text"
+                        name="search"
+                        id="searchInput"
+                        class="form-control"
+                        placeholder="Buscar por nombre o precio…"
+                        value="{{ $search }}"
+                        autocomplete="off"
+                    >
+                    @if ($search !== '')
+                        <a href="{{ route('home') }}"
+                           class="btn btn-outline-secondary"
+                           title="Limpiar búsqueda">
+                            <i class="bi bi-x-lg"></i>
+                        </a>
+                    @endif
+                    <button class="btn btn-primary" type="submit">
+                        Buscar
+                    </button>
+                </div>
+            </form>
+
+            <!-- Indicador de búsqueda activa -->
+            @if ($search !== '')
+                <div class="mt-2 d-flex align-items-center gap-2">
+                    <span class="badge" style="background: var(--verde-suave); color: var(--verde-oscuro); border: 1px solid var(--verde-claro); font-size: 0.85rem; padding: 0.45em 0.8em;">
+                        <i class="bi bi-funnel-fill me-1"></i>
+                        "{{ $search }}"
+                    </span>
+                    <small style="color: var(--texto-muted);">
+                        {{ $products->total() }} resultado(s) encontrado(s)
+                    </small>
+                </div>
+            @endif
         </div>
     </div>
 
-    @if($products->count() > 0)
+    @if ($products->count() > 0)
         <div class="row g-4">
             @foreach($products as $product)
                 <div class="col-12 col-md-6 col-lg-4">
@@ -60,7 +101,7 @@
                         @endif
 
                         <div class="card-body">
-                            <h5 class="card-title" style="color: var(--verde-oscuro); font-weight: 700;">
+                            <h5 class="card-title fw-bold" style="color: var(--verde-oscuro);">
                                 {{ $product->name }}
                             </h5>
                             <p class="card-text" style="color: var(--texto-muted);">
@@ -89,16 +130,33 @@
                 {{ $products->onEachSide(2)->links('pagination::bootstrap-5') }}
             </div>
         </div>
+
     @else
         <div class="row">
             <div class="col-12">
-                <div class="alert alert-info text-center" role="alert">
-                    <i class="bi bi-info-circle me-2"></i>
-                    No hay productos disponibles en este momento.
-                    <a href="{{ route('products.create') }}" class="alert-link fw-bold">
-                        Agregar el primer producto
-                    </a>
-                </div>
+                @if ($search !== '')
+                    <!-- Sin resultados de búsqueda -->
+                    <div class="alert alert-warning text-center" role="alert">
+                        <i class="bi bi-search me-2" style="font-size: 1.4rem;"></i>
+                        <strong>Sin resultados</strong><br>
+                        No se encontraron productos que coincidan con
+                        <span class="fw-bold">"{{ $search }}"</span>.
+                        <div class="mt-2">
+                            <a href="{{ route('home') }}" class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-1"></i>Ver todos los productos
+                            </a>
+                        </div>
+                    </div>
+                @else
+                    <!-- Sin productos en la BD -->
+                    <div class="alert alert-info text-center" role="alert">
+                        <i class="bi bi-info-circle me-2"></i>
+                        No hay productos disponibles en este momento.
+                        <a href="{{ route('products.create') }}" class="alert-link fw-bold">
+                            Agregar el primer producto
+                        </a>
+                    </div>
+                @endif
             </div>
         </div>
     @endif

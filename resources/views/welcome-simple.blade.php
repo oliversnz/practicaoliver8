@@ -46,16 +46,61 @@
         </div>
     </div>
 
-    <!-- Sección de Productos -->
+    <!-- Encabezado y buscador -->
     <div class="row mb-3">
         <div class="col-12">
             <h3 class="text-center mb-4" style="color: var(--verde-oscuro); font-weight: 700;">
                 <i class="bi bi-box-seam me-2"></i>Productos Disponibles
             </h3>
+
+            <!-- Barra de búsqueda centrada -->
+            <div class="d-flex justify-content-center mb-3">
+                <form method="GET" action="{{ route('welcome') }}" id="searchForm" style="width: 100%; max-width: 500px;">
+                    <div class="input-group">
+                        <span class="input-group-text" style="background: var(--verde-oscuro); border-color: var(--verde-oscuro);">
+                            <i class="bi bi-search" style="color: #fff;"></i>
+                        </span>
+                        <input
+                            type="text"
+                            name="search"
+                            id="searchInput"
+                            class="form-control"
+                            placeholder="Buscar por nombre o precio…"
+                            value="{{ $search }}"
+                            autocomplete="off"
+                        >
+                        @if ($search !== '')
+                            <a href="{{ route('welcome') }}"
+                               class="btn btn-outline-secondary"
+                               title="Limpiar búsqueda">
+                                <i class="bi bi-x-lg"></i>
+                            </a>
+                        @endif
+                        <button class="btn btn-primary" type="submit">
+                            Buscar
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Indicador de búsqueda activa -->
+            @if ($search !== '')
+                <div class="d-flex justify-content-center mb-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge" style="background: var(--verde-suave); color: var(--verde-oscuro); border: 1px solid var(--verde-claro); font-size: 0.85rem; padding: 0.45em 0.8em;">
+                            <i class="bi bi-funnel-fill me-1"></i>
+                            "{{ $search }}"
+                        </span>
+                        <small style="color: var(--texto-muted);">
+                            {{ $products->total() }} resultado(s) encontrado(s)
+                        </small>
+                    </div>
+                </div>
+            @endif
         </div>
     </div>
 
-    @if($products->count() > 0)
+    @if ($products->count() > 0)
         <div class="row g-4 mb-4">
             @foreach($products as $product)
                 <div class="col-lg-4 col-md-6 col-sm-12">
@@ -104,13 +149,30 @@
                 {{ $products->onEachSide(2)->links('pagination::bootstrap-5') }}
             </div>
         </div>
+
     @else
         <div class="row">
             <div class="col-12">
-                <div class="alert alert-info text-center" role="alert">
-                    <i class="bi bi-info-circle me-2"></i>
-                    No hay productos disponibles en este momento.
-                </div>
+                @if ($search !== '')
+                    <!-- Sin resultados de búsqueda -->
+                    <div class="alert alert-warning text-center" role="alert">
+                        <i class="bi bi-search me-2" style="font-size: 1.4rem;"></i>
+                        <strong>Sin resultados</strong><br>
+                        No se encontraron productos que coincidan con
+                        <span class="fw-bold">"{{ $search }}"</span>.
+                        <div class="mt-2">
+                            <a href="{{ route('welcome') }}" class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-1"></i>Ver todos los productos
+                            </a>
+                        </div>
+                    </div>
+                @else
+                    <!-- Sin productos en la BD -->
+                    <div class="alert alert-info text-center" role="alert">
+                        <i class="bi bi-info-circle me-2"></i>
+                        No hay productos disponibles en este momento.
+                    </div>
+                @endif
             </div>
         </div>
     @endif

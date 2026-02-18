@@ -23,9 +23,21 @@ class HomeController extends Controller
      *
      * @return \Illuminate\Contracts\Support\Renderable
      */
-    public function index()
+    public function index(Request $request)
     {
-        $products = Product::paginate(6);
-        return view("home", compact('products'));
+        $search = trim($request->input('search', ''));
+
+        $query = Product::query();
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'LIKE', "%{$search}%")
+                  ->orWhere('price', 'LIKE', "%{$search}%");
+            });
+        }
+
+        $products = $query->orderBy('name')->paginate(6)->appends(['search' => $search]);
+
+        return view("home", compact('products', 'search'));
     }
 }
