@@ -1,7 +1,70 @@
 // Body
-$body-bg: #f8fafc;
+$body-bg: #f5f0e4;
+$body-color: #2a3d2e;
 
 // Typography
 $font-family-sans-serif: 'Nunito', sans-serif;
 $font-size-base: 0.9rem;
 $line-height-base: 1.6;
+
+// Colors - Paleta Verde-Beige
+$primary:   #4a8c62;
+$secondary: #c8b89a;
+$success:   #3d7a52;
+$info:      #7ab897;
+$warning:   #d4a843;
+$danger:    #c0392b;
+$light:     #fdfaf5;
+$dark:      #2d5a3d;
+
+// Card
+$card-bg:                   #fdfaf5;
+$card-border-color:         #e8dcc8;
+$card-border-radius:        0.75rem;
+$card-cap-bg:               #2d5a3d;
+$card-cap-color:            #ffffff;
+
+// Input
+$input-bg:                  #fdfaf5;
+$input-border-color:        #d4c9b0;
+$input-focus-border-color:  #7ab897;
+$input-focus-box-shadow:    0 0 0 0.25rem rgba(74, 140, 98, 0.25);
+
+// Navbar
+$navbar-light-color:        rgba(255,255,255,0.85);
+$navbar-light-hover-color:  #ffffff;
+$navbar-light-active-color: #ffffff;
+$navbar-light-brand-color:  #ffffff;
+
+// Pagination
+$pagination-color:          #4a8c62;
+$pagination-bg:             #fdfaf5;
+$pagination-border-color:   #e8dcc8;
+$pagination-hover-color:    #2d5a3d;
+$pagination-hover-bg:       #e8f4ed;
+$pagination-hover-border-color: #7ab897;
+$pagination-active-color:   #ffffff;
+$pagination-active-bg:      #4a8c62;
+$pagination-active-border-color: #4a8c62;
+
+// Links
+$link-color:                #4a8c62;
+$link-hover-color:          #2d5a3d;
+
+// Table
+$table-striped-bg:          rgba(168, 213, 181, 0.1);
+$table-hover-bg:            rgba(168, 213, 181, 0.2);
+
+// Dropdown
+$dropdown-bg:               #fdfaf5;
+$dropdown-border-color:     #e8dcc8;
+$dropdown-link-hover-bg:    #e8f4ed;
+$dropdown-link-hover-color: #2d5a3d;
+
+// Badge
+$badge-font-size:           0.8em;
+
+// Border radius
+$border-radius:             0.5rem;
+$border-radius-lg:          0.75rem;
+$border-radius-sm:          0.375rem;

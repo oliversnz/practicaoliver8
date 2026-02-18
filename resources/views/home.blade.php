@@ -5,8 +5,10 @@
     <div class="row justify-content-center mb-4">
         <div class="col-12">
             <div class="card">
-                <div class="card-header bg-primary text-white">
-                    <h5 class="mb-0">{{ __('Dashboard') }}</h5>
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-speedometer2 me-2"></i>{{ __('Dashboard') }}
+                    </h5>
                 </div>
 
                 <div class="card-body">
@@ -16,7 +18,10 @@
                         </div>
                     @endif
 
-                    <h4>¡Hola, {{ Auth::user()->name }}!</h4>
+                    <h4>
+                        <i class="bi bi-hand-wave me-2" style="color: var(--verde-medio);"></i>
+                        ¡Hola, {{ Auth::user()->name }}!
+                    </h4>
                     <p class="text-muted">Bienvenido a tu panel de control.</p>
                 </div>
             </div>
@@ -27,9 +32,11 @@
     <div class="row">
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <h3>Productos Disponibles</h3>
+                <h3 style="color: var(--verde-oscuro);">
+                    <i class="bi bi-box-seam me-2"></i>Productos Disponibles
+                </h3>
                 <a href="{{ route('products.index') }}" class="btn btn-primary btn-sm">
-                    <i class="bi bi-grid"></i> Ver Todos
+                    <i class="bi bi-grid me-1"></i> Ver Todos
                 </a>
             </div>
         </div>
@@ -39,31 +46,35 @@
         <div class="row g-4">
             @foreach($products as $product)
                 <div class="col-12 col-md-6 col-lg-4">
-                    <div class="card h-100 shadow-sm hover-card">
+                    <div class="card h-100 hover-card">
                         @if($product->image && Storage::disk('public')->exists($product->image))
-                            <img src="{{ asset('storage/' . $product->image) }}" 
-                                 class="card-img-top" 
+                            <img src="{{ asset('storage/' . $product->image) }}"
+                                 class="card-img-top"
                                  alt="{{ $product->name }}"
-                                 style="height: 200px; object-fit: cover;">
+                                 style="height: 200px; object-fit: cover; border-radius: 0.75rem 0.75rem 0 0;">
                         @else
-                            <div class="bg-light d-flex align-items-center justify-content-center" 
-                                 style="height: 200px;">
-                                <i class="bi bi-image text-muted" style="font-size: 3rem;"></i>
+                            <div class="d-flex align-items-center justify-content-center"
+                                 style="height: 200px; background: linear-gradient(135deg, var(--verde-suave) 0%, var(--beige-medio) 100%); border-radius: 0.75rem 0.75rem 0 0;">
+                                <i class="bi bi-image" style="font-size: 3rem; color: var(--verde-claro);"></i>
                             </div>
                         @endif
-                        
+
                         <div class="card-body">
-                            <h5 class="card-title">{{ $product->name }}</h5>
-                            <p class="card-text text-muted">
+                            <h5 class="card-title" style="color: var(--verde-oscuro); font-weight: 700;">
+                                {{ $product->name }}
+                            </h5>
+                            <p class="card-text" style="color: var(--texto-muted);">
                                 {{ Str::limit($product->description, 100) }}
                             </p>
                         </div>
-                        
-                        <div class="card-footer bg-transparent border-top-0">
+
+                        <div class="card-footer">
                             <div class="d-flex justify-content-between align-items-center">
-                                <span class="h5 mb-0 text-primary">${{ number_format($product->price, 2) }}</span>
+                                <span class="h5 mb-0 fw-bold" style="color: var(--verde-medio);">
+                                    ${{ number_format($product->price, 2) }}
+                                </span>
                                 <a href="{{ route('products.edit', $product) }}" class="btn btn-sm btn-outline-primary">
-                                    <i class="bi bi-pencil"></i> Editar
+                                    <i class="bi bi-pencil me-1"></i>Editar
                                 </a>
                             </div>
                         </div>
@@ -71,13 +82,22 @@
                 </div>
             @endforeach
         </div>
+
+        <!-- Paginación -->
+        <div class="row mt-4">
+            <div class="col-12 d-flex justify-content-center">
+                {{ $products->onEachSide(2)->links('pagination::bootstrap-5') }}
+            </div>
+        </div>
     @else
         <div class="row">
             <div class="col-12">
                 <div class="alert alert-info text-center" role="alert">
                     <i class="bi bi-info-circle me-2"></i>
                     No hay productos disponibles en este momento.
-                    <a href="{{ route('products.create') }}" class="alert-link">Agregar el primer producto</a>
+                    <a href="{{ route('products.create') }}" class="alert-link fw-bold">
+                        Agregar el primer producto
+                    </a>
                 </div>
             </div>
         </div>
@@ -86,12 +106,11 @@
 
 <style>
     .hover-card {
-        transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
     }
-    
     .hover-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+        transform: translateY(-6px);
+        box-shadow: 0 0.75rem 1.5rem rgba(45, 90, 61, 0.18) !important;
     }
 </style>
 @endsection

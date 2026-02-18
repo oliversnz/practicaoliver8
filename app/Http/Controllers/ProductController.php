@@ -22,6 +22,18 @@ class ProductController extends Controller
     {
         $this->fileService = $fileService;
     }
+
+    /**
+     * Show the welcome page with paginated products.
+     *
+     * @return \Illuminate\View\View
+     */
+    public function welcome()
+    {
+        $products = Product::paginate(6);
+        return view("welcome-simple", compact('products'));
+    }
+
     public function index(Request $request)
     {
         // $products = Product::all();
