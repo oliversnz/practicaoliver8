@@ -42,6 +42,22 @@ class User extends Authenticatable
     }
 
     /**
+     * Relación con favoritos
+     */
+    public function favorites()
+    {
+        return $this->hasMany(Favorite::class);
+    }
+
+    /**
+     * Productos favoritos del usuario
+     */
+    public function favoriteProducts()
+    {
+        return $this->belongsToMany(Product::class, 'favorites');
+    }
+
+    /**
      * Get the avatar URL attribute
      *
      * @return string|null

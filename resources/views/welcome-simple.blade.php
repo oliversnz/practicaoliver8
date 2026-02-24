@@ -118,24 +118,71 @@
                         @endif
 
                         <div class="card-body">
-                            <h6 class="card-title fw-bold" style="color: var(--verde-oscuro);">
-                                {{ $product->name }}
-                            </h6>
+                            <div class="d-flex justify-content-between align-items-start mb-1">
+                                <h6 class="card-title fw-bold mb-0" style="color: var(--verde-oscuro);">
+                                    {{ $product->name }}
+                                </h6>
+                                <!-- Botón favorito -->
+                                @auth
+                                    <button type="button"
+                                            class="btn btn-sm fav-toggle-btn p-1"
+                                            data-product-id="{{ $product->id }}"
+                                            data-url="{{ route('favorites.toggle', $product) }}"
+                                            data-is-favorite="{{ in_array($product->id, $favoriteIds) ? 'true' : 'false' }}"
+                                            title="{{ in_array($product->id, $favoriteIds) ? 'Quitar de favoritos' : 'Agregar a favoritos' }}"
+                                            style="background: none; border: none; font-size: 1.2rem; line-height:1;">
+                                        <i class="bi {{ in_array($product->id, $favoriteIds) ? 'bi-heart-fill' : 'bi-heart' }}"
+                                           style="color: {{ in_array($product->id, $favoriteIds) ? '#e74c3c' : '#c8b89a' }};"></i>
+                                    </button>
+                                @else
+                                    {{-- Invitado: abre modal de autenticación --}}
+                                    <button type="button"
+                                            class="btn btn-sm p-1"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#authRequiredModal"
+                                            data-auth-action="favoritos"
+                                            title="Inicia sesión para guardar favoritos"
+                                            style="background: none; border: none; font-size: 1.2rem; line-height:1;">
+                                        <i class="bi bi-heart" style="color: #c8b89a;"></i>
+                                    </button>
+                                @endauth
+                            </div>
                             <p class="card-text small" style="color: var(--texto-muted);">
                                 {{ Str::limit($product->description, 70) }}
                             </p>
                         </div>
 
                         <div class="card-footer">
-                            <div class="d-flex justify-content-between align-items-center">
+                            <div class="d-flex justify-content-between align-items-center gap-2">
                                 <span class="h6 mb-0 fw-bold" style="color: var(--verde-medio);">
                                     ${{ number_format($product->price, 2) }}
                                 </span>
-                                @auth
-                                    <a href="{{ route('products.edit', $product) }}" class="btn btn-sm btn-outline-primary">
-                                        <i class="bi bi-pencil me-1"></i>Editar
-                                    </a>
-                                @endauth
+                                <div class="d-flex gap-2">
+                                    <!-- Agregar al carrito -->
+                                    @auth
+                                        <form action="{{ route('cart.add', $product) }}" method="POST">
+                                            @csrf
+                                            <input type="hidden" name="quantity" value="1">
+                                            <button type="submit" class="btn btn-sm btn-primary" title="Agregar al carrito">
+                                                <i class="bi bi-cart-plus me-1"></i>Carrito
+                                            </button>
+                                        </form>
+                                        <!-- Editar -->
+                                        <a href="{{ route('products.edit', $product) }}" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                    @else
+                                        {{-- Invitado: abre modal de autenticación --}}
+                                        <button type="button"
+                                                class="btn btn-sm btn-primary"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#authRequiredModal"
+                                                data-auth-action="carrito"
+                                                title="Inicia sesión para agregar al carrito">
+                                            <i class="bi bi-cart-plus me-1"></i>Carrito
+                                        </button>
+                                    @endauth
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -188,6 +235,8 @@
         transform: translateY(-6px);
         box-shadow: 0 0.75rem 1.5rem rgba(45, 90, 61, 0.18) !important;
     }
+    .fav-toggle-btn:hover i { transform: scale(1.2); }
+    .fav-toggle-btn i { transition: transform 0.2s ease, color 0.2s ease; }
 </style>
 @endpush
 
@@ -198,5 +247,59 @@
         window.location.href = "{{ route('home') }}";
     }, 2000);
 @endauth
+
+// Favoritos AJAX
+document.querySelectorAll('.fav-toggle-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+        const url   = btn.dataset.url;
+        const icon  = btn.querySelector('i');
+        let   isFav = btn.dataset.isFavorite === 'true';
+
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                'Accept':       'application/json',
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(r => r.json())
+        .then(data => {
+            isFav = data.is_favorite;
+            btn.dataset.isFavorite = isFav ? 'true' : 'false';
+
+            if (isFav) {
+                icon.classList.remove('bi-heart');
+                icon.classList.add('bi-heart-fill');
+                icon.style.color = '#e74c3c';
+                btn.title = 'Quitar de favoritos';
+            } else {
+                icon.classList.remove('bi-heart-fill');
+                icon.classList.add('bi-heart');
+                icon.style.color = '#c8b89a';
+                btn.title = 'Agregar a favoritos';
+            }
+
+            // Actualizar badge del navbar
+            updateFavBadge(isFav ? 1 : -1);
+        })
+        .catch(function() {
+            alert('Error al actualizar favoritos.');
+        });
+    });
+});
+
+function updateFavBadge(delta) {
+    const badge = document.querySelector('a[href*="favorites"] .badge');
+    if (!badge) return;
+    let count = parseInt(badge.textContent) || 0;
+    count = Math.max(0, count + delta);
+    if (count > 0) {
+        badge.textContent = count > 99 ? '99+' : count;
+        badge.style.display = '';
+    } else {
+        badge.style.display = 'none';
+    }
+}
 </script>
 @endpush

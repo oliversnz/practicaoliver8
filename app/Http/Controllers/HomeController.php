@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Product;
+use App\Models\Favorite;
+use Illuminate\Support\Facades\Auth;
 
 class HomeController extends Controller
 {
@@ -38,6 +40,10 @@ class HomeController extends Controller
 
         $products = $query->orderBy('name')->paginate(6)->appends(['search' => $search]);
 
-        return view("home", compact('products', 'search'));
+        $favoriteIds = Auth::check()
+            ? Favorite::where('user_id', Auth::id())->pluck('product_id')->toArray()
+            : [];
+
+        return view("home", compact('products', 'search', 'favoriteIds'));
     }
 }

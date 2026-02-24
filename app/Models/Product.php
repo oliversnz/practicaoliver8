@@ -53,4 +53,20 @@ class Product extends Model
         return !empty($this->image) &&
             Storage::disk("public")->exists($this->image);
     }
+
+    /**
+     * Relación con favoritos
+     */
+    public function favorites()
+    {
+        return $this->hasMany(\App\Models\Favorite::class);
+    }
+
+    /**
+     * Usuarios que marcaron este producto como favorito
+     */
+    public function favoritedBy()
+    {
+        return $this->belongsToMany(\App\Models\User::class, 'favorites');
+    }
 }

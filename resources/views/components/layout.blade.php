@@ -382,7 +382,43 @@
                     <ul class="navbar-nav me-auto mt-2 mt-lg-0">
                     </ul>
 
-                    <ul class="navbar-nav ms-auto mt-2 mt-lg-0">
+                    <ul class="navbar-nav ms-auto mt-2 mt-lg-0 align-items-center gap-1">
+
+                        <!-- Carrito -->
+                        <li class="nav-item">
+                            <a class="nav-link position-relative" href="{{ route('cart.index') }}" title="Mi carrito">
+                                <i class="bi bi-cart3" style="font-size:1.2rem;"></i>
+                                @php $cartCount = array_sum(session('cart', [])); @endphp
+                                @if ($cartCount > 0)
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill"
+                                          style="background:#e74c3c; font-size:0.65rem; padding:0.3em 0.5em;">
+                                        {{ $cartCount > 99 ? '99+' : $cartCount }}
+                                    </span>
+                                @endif
+                            </a>
+                        </li>
+
+                        <!-- Favoritos -->
+                        <li class="nav-item">
+                            <a class="nav-link position-relative" href="{{ route('favorites.index') }}" title="Mis favoritos">
+                                <i class="bi bi-heart-fill" style="font-size:1.1rem; color:#f1a8a8;"></i>
+                                @php
+                                    $favCount = \App\Models\Favorite::where('user_id', Auth::id())->count();
+                                @endphp
+                                @if ($favCount > 0)
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill"
+                                          style="background: var(--verde-medio); font-size:0.65rem; padding:0.3em 0.5em;">
+                                        {{ $favCount > 99 ? '99+' : $favCount }}
+                                    </span>
+                                @endif
+                            </a>
+                        </li>
+
+                        <!-- Divisor -->
+                        <li class="nav-item">
+                            <span style="color: rgba(255,255,255,0.3); font-size:1.2rem; padding: 0 4px;">|</span>
+                        </li>
+
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle d-flex align-items-center gap-2"
                                 href="#" id="dropdownId"
@@ -396,6 +432,12 @@
                             <div class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownId">
                                 <a class="dropdown-item" href="{{ route('home') }}">
                                     <i class="bi bi-house me-2"></i>Dashboard
+                                </a>
+                                <a class="dropdown-item" href="{{ route('favorites.index') }}">
+                                    <i class="bi bi-heart-fill me-2" style="color:#e74c3c;"></i>Mis Favoritos
+                                </a>
+                                <a class="dropdown-item" href="{{ route('cart.index') }}">
+                                    <i class="bi bi-cart3 me-2"></i>Mi Carrito
                                 </a>
                                 <a class="dropdown-item" href="#">
                                     <i class="bi bi-person-circle me-2"></i>Editar Perfil

@@ -11,10 +11,19 @@ use App\Http\Controllers\Auth\ConfirmPasswordController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\CompanyController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\FavoriteController;
 
 use App\Http\Controllers\UserController;
 
 Route::get("/", [ProductController::class , "welcome"])->name("welcome");
+
+// ── Carrito (accesible para todos, invitados y autenticados) ──
+Route::get('/cart',                      [CartController::class, 'index'])->name('cart.index');
+Route::post('/cart/add/{product}',       [CartController::class, 'add'])->name('cart.add');
+Route::post('/cart/update/{productId}',  [CartController::class, 'update'])->name('cart.update');
+Route::post('/cart/remove/{productId}',  [CartController::class, 'remove'])->name('cart.remove');
+Route::post('/cart/clear',               [CartController::class, 'clear'])->name('cart.clear');
 
 // Custom auth routes with better control
 Route::get("login", [LoginController::class , "showLoginForm"])->name("login");
@@ -52,6 +61,10 @@ Route::post("password/confirm", [ConfirmPasswordController::class , "confirm"]);
 
 Route::middleware(["auth", "security:auth"])->group(function () {
     Route::get("/home", [HomeController::class , "index"])->name("home");
+
+    // ── Favoritos (solo usuarios autenticados) ──
+    Route::get('/favorites',                   [FavoriteController::class, 'index'])->name('favorites.index');
+    Route::post('/favorites/toggle/{product}', [FavoriteController::class, 'toggle'])->name('favorites.toggle');
 
     // Rutas de productos
     Route::resource("products", ProductController::class)->except([

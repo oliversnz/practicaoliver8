@@ -328,7 +328,45 @@
                     </ul>
 
                     <!-- Right -->
-                    <ul class="navbar-nav ms-auto">
+                    <ul class="navbar-nav ms-auto align-items-center gap-1">
+
+                        <!-- Carrito (todos) -->
+                        <li class="nav-item">
+                            <a class="nav-link position-relative" href="{{ route('cart.index') }}" title="Mi carrito">
+                                <i class="bi bi-cart3" style="font-size:1.2rem;"></i>
+                                @php $cartCount = array_sum(session('cart', [])); @endphp
+                                @if ($cartCount > 0)
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill"
+                                          style="background:#e74c3c; font-size:0.65rem; padding:0.3em 0.5em;">
+                                        {{ $cartCount > 99 ? '99+' : $cartCount }}
+                                    </span>
+                                @endif
+                            </a>
+                        </li>
+
+                        @auth
+                        <!-- Favoritos (solo auth) -->
+                        <li class="nav-item">
+                            <a class="nav-link position-relative" href="{{ route('favorites.index') }}" title="Mis favoritos">
+                                <i class="bi bi-heart-fill" style="font-size:1.1rem; color:#f1a8a8;"></i>
+                                @php
+                                    $favCount = \App\Models\Favorite::where('user_id', Auth::id())->count();
+                                @endphp
+                                @if ($favCount > 0)
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill"
+                                          style="background: var(--verde-medio); font-size:0.65rem; padding:0.3em 0.5em;">
+                                        {{ $favCount > 99 ? '99+' : $favCount }}
+                                    </span>
+                                @endif
+                            </a>
+                        </li>
+
+                        <!-- Divisor -->
+                        <li class="nav-item">
+                            <span style="color: rgba(255,255,255,0.3); font-size:1.2rem; padding: 0 4px;">|</span>
+                        </li>
+                        @endauth
+
                         @guest
                             @if (Route::has('login'))
                                 <li class="nav-item">
@@ -359,6 +397,12 @@
                                     <a class="dropdown-item" href="{{ route('home') }}">
                                         <i class="bi bi-house me-2"></i>Dashboard
                                     </a>
+                                    <a class="dropdown-item" href="{{ route('favorites.index') }}">
+                                        <i class="bi bi-heart-fill me-2" style="color:#e74c3c;"></i>Mis Favoritos
+                                    </a>
+                                    <a class="dropdown-item" href="{{ route('cart.index') }}">
+                                        <i class="bi bi-cart3 me-2"></i>Mi Carrito
+                                    </a>
                                     <div class="dropdown-divider"></div>
                                     <a class="dropdown-item text-danger" href="{{ route('logout') }}"
                                         onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
@@ -381,6 +425,91 @@
     </div>
 
     @stack('scripts')
+
+    @guest
+    <!-- ══════════════════════════════════════════
+         Modal: Autenticación requerida (invitados)
+    ══════════════════════════════════════════ -->
+    <div class="modal fade" id="authRequiredModal" tabindex="-1"
+         aria-labelledby="authModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" style="max-width: 420px;">
+            <div class="modal-content" style="border: none; border-radius: 1.2rem; overflow: hidden; box-shadow: 0 1rem 3rem rgba(45,90,61,0.25);">
+
+                <!-- Header verde -->
+                <div class="modal-header border-0 pb-0 pt-3 pe-3"
+                     style="background: linear-gradient(135deg, var(--verde-oscuro), #3a7050);">
+                    <button type="button" class="btn-close btn-close-white ms-auto"
+                            data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+
+                <!-- Cuerpo -->
+                <div class="modal-body text-center px-4 pt-0 pb-3"
+                     style="background: linear-gradient(180deg, #3a7050 0%, var(--beige-blanco) 38%);">
+
+                    <!-- Ícono grande -->
+                    <div class="mb-3" style="font-size: 4.5rem; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));">
+                        <i id="authModalIcon" class="bi bi-cart-heart" style="color: #fff;"></i>
+                    </div>
+
+                    <!-- Título -->
+                    <h5 class="fw-bold mb-2" style="color: var(--verde-oscuro);" id="authModalTitle">
+                        ¡Agrega productos a tu carrito!
+                    </h5>
+
+                    <!-- Mensaje -->
+                    <p class="mb-4" style="color: var(--texto-muted);" id="authModalMessage">
+                        Inicia sesión o crea una cuenta gratis para poder
+                        agregar productos a tu carrito de compras.
+                    </p>
+
+                    <!-- Botones -->
+                    <div class="d-flex justify-content-center gap-3 flex-wrap mb-2">
+                        <a href="{{ route('login') }}" class="btn btn-primary px-4">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Iniciar Sesión
+                        </a>
+                        <a href="{{ route('register') }}" class="btn btn-outline-primary px-4">
+                            <i class="bi bi-person-plus me-2"></i>Registrarse
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <div class="modal-footer border-0 justify-content-center pt-0 pb-3"
+                     style="background: var(--beige-blanco);">
+                    <small style="color: var(--texto-muted);">
+                        <i class="bi bi-shield-check me-1" style="color: var(--verde-claro);"></i>
+                        Tu información está protegida y segura
+                    </small>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Personaliza el modal según la acción (carrito o favoritos)
+        const authModal = document.getElementById('authRequiredModal');
+        if (authModal) {
+            authModal.addEventListener('show.bs.modal', function (event) {
+                const trigger = event.relatedTarget;
+                const action  = trigger ? (trigger.dataset.authAction || 'carrito') : 'carrito';
+                const icon    = document.getElementById('authModalIcon');
+                const title   = document.getElementById('authModalTitle');
+                const msg     = document.getElementById('authModalMessage');
+
+                if (action === 'favoritos') {
+                    icon.className  = 'bi bi-heart';
+                    title.textContent = '¡Guarda tus favoritos!';
+                    msg.textContent   = 'Inicia sesión o crea una cuenta gratis para guardar los productos que más te gustan.';
+                } else {
+                    icon.className  = 'bi bi-cart-heart';
+                    title.textContent = '¡Agrega productos a tu carrito!';
+                    msg.textContent   = 'Inicia sesión o crea una cuenta gratis para poder agregar productos a tu carrito de compras.';
+                }
+            });
+        }
+    </script>
+    @endguest
 
     <script>
         $(document).ready(function() {

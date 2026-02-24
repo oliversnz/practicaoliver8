@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 // use App\Http\Requests\ProductStoreRequest;
 // use App\Http\Requests\ProductUpdateRequest;
 use App\Models\Product;
+use App\Models\Favorite;
+use Illuminate\Support\Facades\Auth;
 use App\Services\FileService;
 // use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -43,7 +45,11 @@ class ProductController extends Controller
 
         $products = $query->orderBy('name')->paginate(6)->appends(['search' => $search]);
 
-        return view("welcome-simple", compact('products', 'search'));
+        $favoriteIds = Auth::check()
+            ? Favorite::where('user_id', Auth::id())->pluck('product_id')->toArray()
+            : [];
+
+        return view("welcome-simple", compact('products', 'search', 'favoriteIds'));
     }
 
     public function index(Request $request)
