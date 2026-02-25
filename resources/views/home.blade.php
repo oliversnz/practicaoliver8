@@ -22,7 +22,7 @@
                         <i class="bi bi-hand-wave me-2" style="color: var(--verde-medio);"></i>
                         ¡Hola, {{ Auth::user()->name }}!
                     </h4>
-                    <p class="text-muted">Bienvenido a tu panel de control.</p>
+                    <p class="text-muted">Productos que <strong style="color: var(--verde-medio);">MoveOn Sport</strong> ofrece para ti.</p>
                 </div>
             </div>
         </div>

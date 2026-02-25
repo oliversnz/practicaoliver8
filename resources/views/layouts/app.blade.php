@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="verde">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,12 +16,22 @@
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
 
+    <!-- Restaurar tema guardado antes de que cargue el CSS (evita parpadeo) -->
+    <script>
+        (function () {
+            var t = localStorage.getItem('app-theme') || 'verde';
+            document.documentElement.setAttribute('data-theme', t);
+        })();
+    </script>
+
     <!-- Scripts -->
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
 
-    <!-- Tema Global Verde-Beige -->
+    <!-- Temas de color -->
     <style>
-        :root {
+        /* ── TEMA VERDE (default) ── */
+        :root,
+        html[data-theme="verde"] {
             --verde-oscuro:  #2d5a3d;
             --verde-medio:   #4a8c62;
             --verde-claro:   #7ab897;
@@ -32,6 +42,37 @@
             --beige-blanco:  #fdfaf5;
             --texto-oscuro:  #2a3d2e;
             --texto-muted:   #6b7c6e;
+            --color-grad:    #3a7050;
+        }
+
+        /* ── TEMA AZUL ── */
+        html[data-theme="azul"] {
+            --verde-oscuro:  #1a3a6c;
+            --verde-medio:   #2563a8;
+            --verde-claro:   #5b9fd4;
+            --verde-suave:   #e8f1fa;
+            --beige-oscuro:  #9ab4c8;
+            --beige-medio:   #d4e4f0;
+            --beige-claro:   #eef4fb;
+            --beige-blanco:  #f8faff;
+            --texto-oscuro:  #12263a;
+            --texto-muted:   #5a7a95;
+            --color-grad:    #1a4d8a;
+        }
+
+        /* ── TEMA ROSA PALO ── */
+        html[data-theme="rosa"] {
+            --verde-oscuro:  #7a2d4a;
+            --verde-medio:   #b85580;
+            --verde-claro:   #d98aaa;
+            --verde-suave:   #faecf2;
+            --beige-oscuro:  #d4a8bc;
+            --beige-medio:   #f0d4e4;
+            --beige-claro:   #fdf0f6;
+            --beige-blanco:  #fff8fb;
+            --texto-oscuro:  #3d1425;
+            --texto-muted:   #8a5870;
+            --color-grad:    #9a3d5e;
         }
 
         /* ── Base ── */
@@ -44,7 +85,7 @@
 
         /* ── Navbar ── */
         .navbar {
-            background: linear-gradient(135deg, var(--verde-oscuro) 0%, #3a7050 100%) !important;
+            background: linear-gradient(135deg, var(--verde-oscuro) 0%, var(--color-grad) 100%) !important;
             border-bottom: 3px solid var(--verde-claro);
             box-shadow: 0 2px 10px rgba(45, 90, 61, 0.3);
         }
@@ -98,7 +139,7 @@
             box-shadow: 0 2px 8px rgba(45, 90, 61, 0.08);
         }
         .card-header {
-            background: linear-gradient(135deg, var(--verde-oscuro) 0%, #3a7050 100%) !important;
+            background: linear-gradient(135deg, var(--verde-oscuro) 0%, var(--color-grad) 100%) !important;
             color: #fff !important;
             border-bottom: none !important;
             border-radius: 0.75rem 0.75rem 0 0 !important;
@@ -246,7 +287,7 @@
         .table > thead th {
             background-color: var(--verde-oscuro) !important;
             color: #fff !important;
-            border-color: #3a7050 !important;
+            border-color: var(--color-grad) !important;
             font-weight: 600;
         }
         .table-striped > tbody > tr:nth-of-type(odd) > * {
@@ -310,8 +351,12 @@
             <div class="container">
                 <!-- Brand -->
                 <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url('/') }}">
-                    <i class="bi bi-leaf-fill" style="font-size:1.3rem; color: var(--verde-claro);"></i>
-                    {{ config('app.name', 'Laravel') }}
+                    <img src="{{ asset('images/logo-moveon.png') }}"
+                         alt="MoveOn Sport"
+                         style="height: 42px; width: 42px; object-fit: contain; mix-blend-mode: multiply; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));">
+                    <span style="font-weight: 800; font-size: 1.1rem; letter-spacing: 0.5px;">
+                        MoveOn <span style="color: var(--verde-claro);">Sport</span>
+                    </span>
                 </a>
 
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
@@ -387,16 +432,27 @@
                                 <a id="navbarDropdown" class="nav-link dropdown-toggle d-flex align-items-center gap-2"
                                     href="#" role="button" data-bs-toggle="dropdown"
                                     aria-haspopup="true" aria-expanded="false">
-                                    <span class="d-flex align-items-center justify-content-center rounded-circle"
-                                        style="width:32px;height:32px;background:var(--verde-claro);color:var(--verde-oscuro);font-weight:700;font-size:0.85rem;">
-                                        {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
-                                    </span>
+                                    @if (Auth::user()->avatar && Storage::disk('public')->exists(Auth::user()->avatar))
+                                        <img src="{{ asset('storage/' . Auth::user()->avatar) }}"
+                                             alt="{{ Auth::user()->name }}"
+                                             class="rounded-circle"
+                                             style="width:32px;height:32px;object-fit:cover;border:2px solid var(--verde-claro);">
+                                    @else
+                                        <span class="d-flex align-items-center justify-content-center rounded-circle"
+                                            style="width:32px;height:32px;background:var(--verde-claro);color:var(--verde-oscuro);font-weight:700;font-size:0.85rem;">
+                                            {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                                        </span>
+                                    @endif
                                     {{ Auth::user()->name }}
                                 </a>
                                 <div class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
                                     <a class="dropdown-item" href="{{ route('home') }}">
                                         <i class="bi bi-house me-2"></i>Dashboard
                                     </a>
+                                    <a class="dropdown-item" href="{{ route('profile.edit') }}">
+                                        <i class="bi bi-gear-fill me-2"></i>Ajustes de Perfil
+                                    </a>
+                                    <div class="dropdown-divider"></div>
                                     <a class="dropdown-item" href="{{ route('favorites.index') }}">
                                         <i class="bi bi-heart-fill me-2" style="color:#e74c3c;"></i>Mis Favoritos
                                     </a>
@@ -437,14 +493,14 @@
 
                 <!-- Header verde -->
                 <div class="modal-header border-0 pb-0 pt-3 pe-3"
-                     style="background: linear-gradient(135deg, var(--verde-oscuro), #3a7050);">
+                     style="background: linear-gradient(135deg, var(--verde-oscuro), var(--color-grad));">
                     <button type="button" class="btn-close btn-close-white ms-auto"
                             data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
 
                 <!-- Cuerpo -->
                 <div class="modal-body text-center px-4 pt-0 pb-3"
-                     style="background: linear-gradient(180deg, #3a7050 0%, var(--beige-blanco) 38%);">
+                     style="background: linear-gradient(180deg, var(--color-grad) 0%, var(--beige-blanco) 38%);">
 
                     <!-- Ícono grande -->
                     <div class="mb-3" style="font-size: 4.5rem; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));">
@@ -501,6 +557,10 @@
                     icon.className  = 'bi bi-heart';
                     title.textContent = '¡Guarda tus favoritos!';
                     msg.textContent   = 'Inicia sesión o crea una cuenta gratis para guardar los productos que más te gustan.';
+                } else if (action === 'acceder') {
+                    icon.className  = 'bi bi-person-circle';
+                    title.textContent = '¡Inicia sesión para continuar!';
+                    msg.textContent   = 'Crea una cuenta gratis o inicia sesión para acceder a todas las funciones de MoveOn Sport.';
                 } else {
                     icon.className  = 'bi bi-cart-heart';
                     title.textContent = '¡Agrega productos a tu carrito!';

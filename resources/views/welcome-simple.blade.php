@@ -46,6 +46,150 @@
         </div>
     </div>
 
+    <!-- ══════════════════════════════════════════
+         SECCIÓN: Tarjetas de características (estilo ML)
+    ══════════════════════════════════════════ -->
+    <div class="features-section mb-4">
+
+        <!-- ── Carrusel de características ── -->
+        <div class="features-scroll-wrapper mb-4">
+            <div class="features-scroll">
+
+                <!-- Envío gratis -->
+                <div class="feat-card">
+                    <div class="feat-icon-wrap">
+                        <div class="feat-icon-circle">
+                            <i class="bi bi-box-seam-fill"></i>
+                        </div>
+                    </div>
+                    <div class="feat-title">Envío gratis</div>
+                    <div class="feat-desc">Beneficio por ser tu primera compra.</div>
+                    @guest
+                        <a href="{{ route('login') }}" class="feat-btn">Mostrar productos</a>
+                    @else
+                        <a href="{{ route('welcome') }}" class="feat-btn">Mostrar productos</a>
+                    @endguest
+                </div>
+
+                <!-- Inicia sesión -->
+                <div class="feat-card">
+                    <div class="feat-icon-wrap">
+                        <div class="feat-icon-circle">
+                            <i class="bi bi-person-circle"></i>
+                        </div>
+                    </div>
+                    <div class="feat-title">Ingresa a tu cuenta</div>
+                    <div class="feat-desc">Disfruta de ofertas y compra sin límites.</div>
+                    @guest
+                        <a href="{{ route('login') }}" class="feat-btn">Iniciar sesión</a>
+                    @else
+                        <a href="{{ route('home') }}" class="feat-btn">Ir al panel</a>
+                    @endguest
+                </div>
+
+                <!-- Menos de $500 -->
+                <div class="feat-card">
+                    <div class="feat-icon-wrap">
+                        <div class="feat-icon-circle">
+                            <i class="bi bi-currency-dollar"></i>
+                        </div>
+                    </div>
+                    <div class="feat-title">Menos de $500</div>
+                    <div class="feat-desc">Descubre productos con precios bajos.</div>
+                    @guest
+                        <a href="{{ route('login') }}" class="feat-btn">Mostrar productos</a>
+                    @else
+                        <a href="{{ route('welcome', ['search' => '']) }}" class="feat-btn">Mostrar productos</a>
+                    @endguest
+                </div>
+
+                <!-- Más vendidos -->
+                <div class="feat-card">
+                    <div class="feat-icon-wrap">
+                        <div class="feat-icon-circle">
+                            <i class="bi bi-trophy-fill"></i>
+                        </div>
+                    </div>
+                    <div class="feat-title">Más vendidos</div>
+                    <div class="feat-desc">Explora los productos que son tendencia.</div>
+                    @guest
+                        <a href="{{ route('login') }}" class="feat-btn">Ir a Más vendidos</a>
+                    @else
+                        <a href="{{ route('welcome') }}" class="feat-btn">Ir a Más vendidos</a>
+                    @endguest
+                </div>
+
+                <!-- Compra protegida -->
+                <div class="feat-card">
+                    <div class="feat-icon-wrap">
+                        <div class="feat-icon-circle">
+                            <i class="bi bi-shield-check"></i>
+                        </div>
+                    </div>
+                    <div class="feat-title">Compra protegida</div>
+                    <div class="feat-desc">Puedes devolver tu compra gratis.</div>
+                    @guest
+                        <a href="{{ route('login') }}" class="feat-btn">Cómo funciona</a>
+                    @else
+                        <a href="#" class="feat-btn">Cómo funciona</a>
+                    @endguest
+                </div>
+
+                <!-- Deporte en casa -->
+                <div class="feat-card">
+                    <div class="feat-icon-wrap">
+                        <div class="feat-icon-circle">
+                            <i class="bi bi-bicycle"></i>
+                        </div>
+                    </div>
+                    <div class="feat-title">Deporte en casa</div>
+                    <div class="feat-desc">Equipa tu gimnasio personal.</div>
+                    @guest
+                        <a href="{{ route('login') }}" class="feat-btn">Ver equipo</a>
+                    @else
+                        <a href="{{ route('welcome') }}" class="feat-btn">Ver equipo</a>
+                    @endguest
+                </div>
+
+                <!-- Favoritos -->
+                <div class="feat-card">
+                    <div class="feat-icon-wrap">
+                        <div class="feat-icon-circle">
+                            <i class="bi bi-heart-fill"></i>
+                        </div>
+                    </div>
+                    <div class="feat-title">Mis favoritos</div>
+                    <div class="feat-desc">Guarda lo que más te gusta.</div>
+                    @auth
+                        <a href="{{ route('favorites.index') }}" class="feat-btn">Ver favoritos</a>
+                    @else
+                        <a href="{{ route('login') }}" class="feat-btn">Ingresar</a>
+                    @endauth
+                </div>
+
+                <!-- Carrito -->
+                <div class="feat-card">
+                    <div class="feat-icon-wrap">
+                        <div class="feat-icon-circle">
+                            <i class="bi bi-cart3"></i>
+                        </div>
+                    </div>
+                    <div class="feat-title">Mi carrito</div>
+                    <div class="feat-desc">Revisa y completa tu pedido.</div>
+                    @guest
+                        <a href="{{ route('login') }}" class="feat-btn">Ir al carrito</a>
+                    @else
+                        <a href="{{ route('cart.index') }}" class="feat-btn">Ir al carrito</a>
+                    @endguest
+                </div>
+
+            </div><!-- /features-scroll -->
+        </div>
+
+
+    </div>
+    <!-- /SECCIÓN características -->
+
     <!-- Encabezado y buscador -->
     <div class="row mb-3">
         <div class="col-12">
@@ -237,6 +381,114 @@
     }
     .fav-toggle-btn:hover i { transform: scale(1.2); }
     .fav-toggle-btn i { transition: transform 0.2s ease, color 0.2s ease; }
+
+    /* ══════════════════════════════════════════
+       FEATURES — carrusel horizontal
+    ══════════════════════════════════════════ */
+    .features-scroll-wrapper {
+        position: relative;
+    }
+    .features-scroll {
+        display: flex;
+        gap: 0.85rem;
+        overflow-x: auto;
+        padding: 0.25rem 0.1rem 0.75rem;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+        scrollbar-color: var(--verde-claro) transparent;
+    }
+    .features-scroll::-webkit-scrollbar {
+        height: 5px;
+    }
+    .features-scroll::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    .features-scroll::-webkit-scrollbar-thumb {
+        background: var(--verde-claro);
+        border-radius: 4px;
+    }
+
+    /* ── Tarjeta de característica ── */
+    .feat-card {
+        flex: 0 0 170px;
+        min-width: 170px;
+        background: var(--beige-blanco);
+        border: 1px solid var(--beige-medio);
+        border-radius: 1rem;
+        padding: 1.1rem 0.9rem 1rem;
+        text-align: center;
+        scroll-snap-align: start;
+        transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
+        cursor: default;
+    }
+    .feat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+        border-color: var(--verde-claro);
+    }
+    .feat-icon-wrap {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 0.7rem;
+    }
+    .feat-icon-circle {
+        width: 68px;
+        height: 68px;
+        border-radius: 50%;
+        background: var(--verde-suave);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        color: var(--verde-oscuro);
+        transition: background 0.2s, color 0.2s;
+        position: relative;
+        overflow: hidden;
+    }
+    .feat-card:hover .feat-icon-circle {
+        background: var(--verde-medio);
+        color: #fff;
+    }
+    .feat-title {
+        font-weight: 700;
+        font-size: 0.82rem;
+        color: var(--texto-oscuro);
+        margin-bottom: 0.3rem;
+        line-height: 1.2;
+    }
+    .feat-desc {
+        font-size: 0.73rem;
+        color: var(--texto-muted);
+        margin-bottom: 0.75rem;
+        line-height: 1.3;
+        min-height: 2.4em;
+    }
+    .feat-btn {
+        display: inline-block;
+        background: var(--verde-suave);
+        color: var(--verde-oscuro);
+        border: none;
+        border-radius: 2rem;
+        padding: 0.28rem 0.75rem;
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-decoration: none;
+        transition: background 0.18s, color 0.18s;
+        white-space: nowrap;
+    }
+    .feat-btn:hover {
+        background: var(--verde-medio);
+        color: #fff;
+    }
+
+
+
+    /* ── Responsivo: en móvil las info-cards apilan ── */
+    @media (max-width: 575px) {
+        .feat-card { flex: 0 0 148px; min-width: 148px; }
+        .info-card-icon { font-size: 2rem; }
+    }
 </style>
 @endpush
 
@@ -247,6 +499,8 @@
         window.location.href = "{{ route('home') }}";
     }, 2000);
 @endauth
+
+
 
 // Favoritos AJAX
 document.querySelectorAll('.fav-toggle-btn').forEach(function(btn) {

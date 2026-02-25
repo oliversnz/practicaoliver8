@@ -13,6 +13,7 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\FavoriteController;
+use App\Http\Controllers\ProfileController;
 
 use App\Http\Controllers\UserController;
 
@@ -61,6 +62,11 @@ Route::post("password/confirm", [ConfirmPasswordController::class , "confirm"]);
 
 Route::middleware(["auth", "security:auth"])->group(function () {
     Route::get("/home", [HomeController::class , "index"])->name("home");
+
+    // ── Perfil del usuario autenticado ──
+    Route::get('/profile',               [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::post('/profile',              [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('/profile/remove-avatar',[ProfileController::class, 'removeAvatar'])->name('profile.remove-avatar');
 
     // ── Favoritos (solo usuarios autenticados) ──
     Route::get('/favorites',                   [FavoriteController::class, 'index'])->name('favorites.index');
