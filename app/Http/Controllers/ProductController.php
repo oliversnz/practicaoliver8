@@ -67,6 +67,14 @@ class ProductController extends Controller
         return view("products.form");
     }
 
+    public function show(Request $request, Product $product)
+    {
+        $comments = $product->comments()->with('user')->paginate(10);
+        $avgRating = (int) round($product->comments()->whereNotNull('rating')->avg('rating'));
+        $commentsCount = $product->comments()->count();
+        return view('products.show', compact('product', 'comments', 'avgRating', 'commentsCount'));
+    }
+
     public function store(Request $request)
     {
         try {

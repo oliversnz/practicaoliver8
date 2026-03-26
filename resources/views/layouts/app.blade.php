@@ -459,6 +459,9 @@
                                     <a class="dropdown-item" href="{{ route('cart.index') }}">
                                         <i class="bi bi-cart3 me-2"></i>Mi Carrito
                                     </a>
+                                    <a class="dropdown-item" href="{{ route('purchases.history') }}">
+                                        <i class="bi bi-bag-check-fill me-2" style="color: var(--verde-medio);"></i>Historial de Compras
+                                    </a>
                                     <div class="dropdown-divider"></div>
                                     <a class="dropdown-item text-danger" href="{{ route('logout') }}"
                                         onclick="event.preventDefault(); document.getElementById('logout-form').submit();">

@@ -485,9 +485,6 @@
                                 <a class="dropdown-item" href="{{ route('home') }}">
                                     <i class="bi bi-house me-2"></i>Dashboard
                                 </a>
-                                <a class="dropdown-item" href="{{ route('profile.edit') }}">
-                                    <i class="bi bi-gear-fill me-2"></i>Ajustes de Perfil
-                                </a>
                                 <div class="dropdown-divider"></div>
                                 <a class="dropdown-item" href="{{ route('favorites.index') }}">
                                     <i class="bi bi-heart-fill me-2" style="color:#e74c3c;"></i>Mis Favoritos
@@ -495,6 +492,12 @@
                                 <a class="dropdown-item" href="{{ route('cart.index') }}">
                                     <i class="bi bi-cart3 me-2"></i>Mi Carrito
                                 </a>
+                                @if(Auth::user()->hasRole('admin'))
+                                    <div class="dropdown-divider"></div>
+                                    <a class="dropdown-item" href="{{ route('tickets.index') }}">
+                                        <i class="bi bi-receipt me-2" style="color:var(--verde-oscuro);"></i>Historial de Tickets
+                                    </a>
+                                @endif
                                 <div class="dropdown-divider"></div>
                                 <a class="dropdown-item text-danger" href="{{ route('logout') }}"
                                     onclick="event.preventDefault(); document.getElementById('logout-form-layout').submit();">

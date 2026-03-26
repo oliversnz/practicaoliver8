@@ -90,10 +90,12 @@
                     <div class="card h-100 hover-card">
                         <!-- Imagen -->
                         @if($product->image && Storage::disk('public')->exists($product->image))
-                            <img src="{{ asset('storage/' . $product->image) }}"
-                                 class="card-img-top"
-                                 alt="{{ $product->name }}"
-                                 style="height: 200px; object-fit: cover; border-radius: 0.75rem 0.75rem 0 0;">
+                            <a href="{{ route('products.show', $product) }}">
+                                <img src="{{ asset('storage/' . $product->image) }}"
+                                     class="card-img-top"
+                                     alt="{{ $product->name }}"
+                                     style="height: 200px; object-fit: cover; border-radius: 0.75rem 0.75rem 0 0;">
+                            </a>
                         @else
                             <div class="d-flex align-items-center justify-content-center"
                                  style="height: 200px; background: linear-gradient(135deg, var(--verde-suave) 0%, var(--beige-medio) 100%); border-radius: 0.75rem 0.75rem 0 0;">
@@ -105,7 +107,9 @@
                         <div class="card-body">
                             <div class="d-flex justify-content-between align-items-start mb-1">
                                 <h5 class="card-title fw-bold mb-0" style="color: var(--verde-oscuro);">
-                                    {{ $product->name }}
+                                    <a href="{{ route('products.show', $product) }}" style="text-decoration:none; color: inherit;">
+                                        {{ $product->name }}
+                                    </a>
                                 </h5>
                                 <!-- Botón favorito (solo auth, AJAX) -->
                                 <button type="button"
@@ -139,6 +143,9 @@
                                             <i class="bi bi-cart-plus me-1"></i>Carrito
                                         </button>
                                     </form>
+                                    <a href="{{ route('products.show', $product) }}#comment-form" class="btn btn-sm btn-outline-secondary">
+                                        <i class="bi bi-chat-dots me-1"></i>Comentar
+                                    </a>
                                     <!-- Editar (solo auth) -->
                                     <a href="{{ route('products.edit', $product) }}" class="btn btn-sm btn-outline-primary">
                                         <i class="bi bi-pencil"></i>

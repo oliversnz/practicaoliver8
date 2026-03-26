@@ -60,10 +60,12 @@
 
                         <!-- Imagen -->
                         @if ($product->hasImage())
-                            <img src="{{ asset('storage/' . $product->image) }}"
-                                 class="card-img-top"
-                                 alt="{{ $product->name }}"
-                                 style="height: 200px; object-fit: cover; border-radius: 0.75rem 0.75rem 0 0;">
+                            <a href="{{ route('products.show', $product) }}">
+                                <img src="{{ asset('storage/' . $product->image) }}"
+                                     class="card-img-top"
+                                     alt="{{ $product->name }}"
+                                     style="height: 200px; object-fit: cover; border-radius: 0.75rem 0.75rem 0 0;">
+                            </a>
                         @else
                             <div class="d-flex align-items-center justify-content-center"
                                  style="height: 200px; background: linear-gradient(135deg, var(--verde-suave) 0%, var(--beige-medio) 100%); border-radius: 0.75rem 0.75rem 0 0;">
@@ -73,8 +75,10 @@
 
                         <!-- Cuerpo -->
                         <div class="card-body">
-                            <h5 class="card-title fw-bold" style="color: var(--verde-oscuro);">
-                                {{ $product->name }}
+                            <h5 class="card-title fw-bold mb-0" style="color: var(--verde-oscuro);">
+                                <a href="{{ route('products.show', $product) }}" style="text-decoration:none; color: inherit;">
+                                    {{ $product->name }}
+                                </a>
                             </h5>
                             <p class="card-text" style="color: var(--texto-muted);">
                                 {{ Str::limit($product->description, 90) }}
@@ -100,6 +104,10 @@
                                             <i class="bi bi-cart-plus me-1"></i>Carrito
                                         </button>
                                     </form>
+                                    <a href="{{ route('products.show', $product) }}#comment-form"
+                                       class="btn btn-sm btn-outline-secondary">
+                                        <i class="bi bi-chat-dots me-1"></i>Comentar
+                                    </a>
 
                                     <!-- Quitar de favoritos (AJAX) -->
                                     <button type="button"

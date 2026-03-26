@@ -69,4 +69,9 @@ class Product extends Model
     {
         return $this->belongsToMany(\App\Models\User::class, 'favorites');
     }
+
+    public function comments()
+    {
+        return $this->hasMany(\App\Models\Comment::class)->latest();
+    }
 }

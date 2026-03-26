@@ -25,6 +25,25 @@
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     @endif
+    @if (session('stripe_success') && session('ticket_url'))
+        <div class="alert alert-success alert-dismissible fade show d-flex align-items-center justify-content-between" role="alert">
+            <div>
+                <i class="bi bi-check-circle me-2"></i>
+                ¡Tu pago con Stripe fue completado exitosamente! Puedes imprimir tu comprobante.
+            </div>
+            <div class="d-flex gap-2">
+                @if (session('ticket_url_large'))
+                    <a class="btn btn-sm btn-success" target="_blank" href="{{ session('ticket_url_large') }}">
+                        <i class="bi bi-printer-fill me-1"></i>Ticket grande
+                    </a>
+                @endif
+                <a class="btn btn-sm btn-outline-success" target="_blank" href="{{ session('ticket_url') }}">
+                    <i class="bi bi-receipt me-1"></i>Imprimir comprobante
+                </a>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
 
     @if (session('info'))
         <div class="alert alert-warning alert-dismissible fade show" role="alert">
@@ -304,7 +323,7 @@
                     <div class="row g-3">
 
                         <!-- Tarjeta -->
-                        <div class="col-12 col-sm-4">
+                        <div class="col-12 col-sm-3">
                             <div class="pay-method-card" data-method="card" onclick="selectMethod('card')">
                                 <div class="pay-method-icon" style="background: linear-gradient(135deg,#1a1a2e,#16213e);">
                                     <i class="bi bi-credit-card-2-front-fill" style="font-size:1.8rem; color:#fff;"></i>
@@ -320,7 +339,7 @@
                         </div>
 
                         <!-- PayPal -->
-                        <div class="col-12 col-sm-4">
+                        <div class="col-12 col-sm-3">
                             <div class="pay-method-card" data-method="paypal" onclick="selectMethod('paypal')">
                                 <div class="pay-method-icon" style="background: linear-gradient(135deg,#003087,#009cde);">
                                     <i class="bi bi-paypal" style="font-size:1.8rem; color:#fff;"></i>
@@ -333,8 +352,19 @@
                             </div>
                         </div>
 
+                        <!-- Stripe -->
+                        <div class="col-12 col-sm-3">
+                            <div class="pay-method-card" data-method="stripe" onclick="selectMethod('stripe')">
+                                <div class="pay-method-icon" style="background: linear-gradient(135deg,#635bff,#00d4ff);">
+                                    <i class="bi bi-credit-card" style="font-size:1.8rem; color:#fff;"></i>
+                                </div>
+                                <div class="pay-method-label">Stripe</div>
+                                <div class="pay-method-sub">Tarjeta con Stripe</div>
+                            </div>
+                        </div>
+
                         <!-- OXXO -->
-                        <div class="col-12 col-sm-4">
+                        <div class="col-12 col-sm-3">
                             <div class="pay-method-card" data-method="oxxo" onclick="selectMethod('oxxo')">
                                 <div class="pay-method-icon" style="background: linear-gradient(135deg,#dc0000,#ff4500);">
                                     <i class="bi bi-shop-window" style="font-size:1.8rem; color:#fff;"></i>
@@ -453,7 +483,7 @@
                         </div>
                     </div>
 
-                    <!-- ─── PAYPAL ─── -->
+                    <!-- ─── PAYPAL (Real SDK) ─── -->
                     <div id="formPaypal" class="pay-form-section" style="display:none;">
                         <div class="pay-form-header" style="background: linear-gradient(135deg,#003087,#009cde);">
                             <i class="bi bi-paypal me-2"></i>
@@ -461,14 +491,12 @@
                         </div>
                         <div class="p-4 text-center">
 
-                            <!-- Logo PayPal simulado -->
                             <div class="mb-3" style="font-size:3.5rem; color:#009cde;">
                                 <i class="bi bi-paypal"></i>
                             </div>
-                            <h6 class="fw-bold mb-1" style="color:#003087;">Conecta tu cuenta PayPal</h6>
+                            <h6 class="fw-bold mb-1" style="color:#003087;">Pago Seguro con PayPal</h6>
                             <p style="color: var(--texto-muted); font-size:.88rem;">
-                                Serás redirigido de forma segura a PayPal para completar tu pago.
-                                No compartimos tus datos de pago.
+                                Haz clic en el botón de PayPal para completar tu pago de forma segura.
                             </p>
 
                             <div class="p-3 rounded mb-4"
@@ -477,10 +505,6 @@
                                     <span style="color:#003087;">Subtotal del pedido</span>
                                     <span style="color:#003087; font-weight:600;">${{ number_format($total, 2) }} MXN</span>
                                 </div>
-                                <div class="d-flex justify-content-between" style="font-size:.88rem;">
-                                    <span style="color:#003087;">Comisión PayPal</span>
-                                    <span style="color:#009cde;">$0.00</span>
-                                </div>
                                 <hr style="border-color:#b3d9f0; margin:.6rem 0;">
                                 <div class="d-flex justify-content-between fw-bold">
                                     <span style="color:#003087;">Total</span>
@@ -488,25 +512,46 @@
                                 </div>
                             </div>
 
-                            <div class="mb-3">
-                                <label class="form-label text-start d-block" style="color: var(--verde-oscuro); font-weight:600; font-size:.85rem;">
-                                    <i class="bi bi-envelope me-1"></i>Correo asociado a PayPal
-                                </label>
-                                <input type="email" id="paypalEmail" class="form-control"
-                                       placeholder="tucorreo@paypal.com">
-                            </div>
+                            <!-- Aquí el SDK de PayPal renderiza el botón oficial -->
+                            <div id="paypal-button-container" class="mb-3"></div>
 
-                            <button class="btn w-100 py-2 fw-bold"
-                                    onclick="confirmPayment('paypal')"
-                                    style="background: linear-gradient(135deg,#009cde,#003087); color:#fff; border:none; font-size:1rem; border-radius:.6rem;">
-                                <i class="bi bi-paypal me-2"></i>Conectar con PayPal — ${{ number_format($total, 2) }} MXN
-                            </button>
+                            <!-- Mensaje de error PayPal -->
+                            <div id="paypal-error-msg" class="alert alert-danger py-2" style="display:none; font-size:.88rem;"></div>
+
                             <div class="text-center mt-2">
                                 <small style="color: var(--texto-muted);">
                                     <i class="bi bi-shield-check me-1" style="color:#009cde;"></i>
                                     Protección al comprador PayPal incluida
                                 </small>
                             </div>
+                        </div>
+                    </div>
+
+                    <!-- ─── STRIPE ─── -->
+                    <div id="formStripe" class="pay-form-section" style="display:none;">
+                        <div class="pay-form-header" style="background: linear-gradient(135deg,#635bff,#00d4ff);">
+                            <i class="bi bi-credit-card me-2"></i>
+                            Pagar con Stripe
+                        </div>
+                        <div class="p-4 text-center">
+                            <div class="mb-3" style="font-size:3.2rem; color:#635bff;">
+                                <i class="bi bi-credit-card-2-front"></i>
+                            </div>
+                            <h6 class="fw-bold mb-1" style="color:#343a40;">Pago con tarjeta vía Stripe</h6>
+                            <p style="color: var(--texto-muted); font-size:.88rem;">
+                                Al continuar serás redirigido a una página segura de Stripe.
+                            </p>
+                            <div class="p-3 rounded mb-4"
+                                 style="background:#f3f2ff; border:1px solid #d8d6ff; text-align:left;">
+                                <div class="d-flex justify-content-between fw-bold">
+                                    <span>Total</span>
+                                    <span>${{ number_format($total, 2) }} MXN</span>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" onclick="startStripeCheckout()" style="background:#635bff; border-color:#635bff;">
+                                Pagar con Stripe
+                            </button>
+                            <div id="stripe-error-msg" class="alert alert-danger py-2 mt-3" style="display:none; font-size:.88rem;"></div>
                         </div>
                     </div>
 
@@ -628,7 +673,16 @@
                             Se ha enviado un comprobante a tu correo electrónico
                         </small>
                     </div>
-                    <div class="d-grid gap-2" style="max-width:280px; margin:0 auto;">
+                    <div class="d-grid gap-2" style="max-width:320px; margin:0 auto;">
+                        <button id="btnTicketLarge" onclick="printReceiptLarge()" class="btn btn-success" style="display:none; border-radius: 8px; font-weight: 600;">
+                            <i class="bi bi-printer-fill me-2"></i>Imprimir Ticket Grande
+                        </button>
+                        <button id="btnTicketReceipt" onclick="printReceipt()" class="btn btn-success" style="display:none; border-radius: 8px; font-weight: 600;">
+                            <i class="bi bi-receipt me-2"></i>Imprimir Comprobante
+                        </button>
+                        <button id="btnReprintTicket" onclick="printReceipt()" class="btn btn-outline-success" style="display:none; border-radius: 8px; border-width: 2px; font-weight: 600;">
+                            <i class="bi bi-printer me-2"></i>Imprimir Ticket Pequeño
+                        </button>
                         <button class="btn btn-primary" data-bs-dismiss="modal"
                                 onclick="window.location.reload()">
                             <i class="bi bi-house me-2"></i>Volver al inicio
@@ -845,6 +899,7 @@
 @endpush
 
 @push('scripts')
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script>
 // ── Botones + y - para cantidad ─────────────────────────────
 document.querySelectorAll('.qty-btn').forEach(function(btn) {
@@ -894,12 +949,12 @@ function selectMethod(method) {
     });
 
     // Ocultar todos los forms
-    ['formCard','formPaypal','formOxxo'].forEach(function(id) {
+    ['formCard','formPaypal','formStripe','formOxxo'].forEach(function(id) {
         document.getElementById(id).style.display = 'none';
     });
 
     // Mostrar el form correspondiente
-    var map = { card:'formCard', paypal:'formPaypal', oxxo:'formOxxo' };
+    var map = { card:'formCard', paypal:'formPaypal', stripe:'formStripe', oxxo:'formOxxo' };
     if (map[method]) {
         document.getElementById(map[method]).style.display = 'block';
     }
@@ -923,6 +978,7 @@ function confirmPayment(method) {
     var messages = {
         card:   'Tu pago con tarjeta ha sido procesado correctamente. ¡Gracias por tu compra!',
         paypal: 'Tu pago vía PayPal fue completado. Recibirás un correo de confirmación.',
+        stripe: 'Tu pago con Stripe fue completado exitosamente.',
         oxxo:   'Tu referencia OXXO ha sido registrada. Tienes 72 horas para pagar en tienda.'
     };
 
@@ -1007,5 +1063,204 @@ function flipCard(flip) {
     var inner = document.getElementById('cardFlip');
     if (inner) inner.classList.toggle('flipped', flip);
 }
+
+// ── Imprimir ticket manual ─────────────────────────────────
+function printReceipt() {
+    if (window.lastTicketUrl) {
+        window.open(window.lastTicketUrl, '_blank', 'width=400,height=600');
+    }
+}
+function printReceiptLarge() {
+    if (window.lastTicketUrlLarge) {
+        window.open(window.lastTicketUrlLarge, '_blank', 'width=600,height=800');
+    }
+}
+
+function startStripeCheckout() {
+    var errorDiv = document.getElementById('stripe-error-msg');
+    if (errorDiv) { errorDiv.style.display = 'none'; }
+    fetch('{{ route("stripe.create") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+        }
+    })
+    .then(function(res){ return res.json(); })
+    .then(function(data){
+        if (data && data.url) {
+            window.location.href = data.url;
+        } else {
+            if (errorDiv) {
+                errorDiv.textContent = data.error || 'No se pudo iniciar el pago con Stripe.';
+                errorDiv.style.display = 'block';
+            }
+        }
+    })
+    .catch(function(){
+        if (errorDiv) {
+            errorDiv.textContent = 'Error de red al iniciar Stripe.';
+            errorDiv.style.display = 'block';
+        }
+    });
+}
 </script>
+
+{{-- ══════════════════════════════════
+     PayPal JS SDK + botón real
+══════════════════════════════════ --}}
+<script src="https://www.paypal.com/sdk/js?client-id={{ env('PAYPAL_SANDBOX_CLIENT_ID') }}&currency=MXN" data-sdk-integration-source="button-factory"></script>
+<script>
+(function () {
+    var paypalRendered = false;
+
+    // Se llama cuando el usuario selecciona "paypal" en el modal
+    window.initPaypalButton = function () {
+        if (paypalRendered) return;
+        paypalRendered = true;
+
+        var errorDiv = document.getElementById('paypal-error-msg');
+        errorDiv.style.display = 'none';
+
+        paypal.Buttons({
+            style: {
+                layout : 'vertical',
+                color  : 'blue',
+                shape  : 'rect',
+                label  : 'pay',
+                height : 45,
+            },
+
+            // 1. Crear la orden en el backend
+            createOrder: function () {
+                return fetch('{{ route("paypal.create") }}', {
+                    method : 'POST',
+                    headers: {
+                        'Content-Type' : 'application/json',
+                        'X-CSRF-TOKEN' : '{{ csrf_token() }}',
+                    },
+                    body: JSON.stringify({
+                        amount  : '{{ number_format($total, 2, ".", "") }}',
+                        currency: 'MXN',
+                    }),
+                })
+                .then(function (res) { return res.json(); })
+                .then(function (data) {
+                    if (data.error) {
+                        errorDiv.textContent = data.error;
+                        errorDiv.style.display = 'block';
+                        throw new Error(data.error);
+                    }
+                    return data.id;
+                });
+            },
+
+            // 2. Capturar cuando el usuario aprueba en PayPal
+            onApprove: function (data) {
+                return fetch('{{ route("paypal.capture") }}', {
+                    method : 'POST',
+                    headers: {
+                        'Content-Type' : 'application/json',
+                        'X-CSRF-TOKEN' : '{{ csrf_token() }}',
+                    },
+                    body: JSON.stringify({ orderID: data.orderID }),
+                })
+                .then(function (res) { return res.json(); })
+                .then(function (result) {
+                    if (result.status === 'COMPLETED') {
+                        // Mostrar pantalla de éxito del modal
+                        document.getElementById('successMessage').textContent =
+                            '¡Tu pago con PayPal fue completado exitosamente! Recibirás un correo de confirmación.';
+                        document.getElementById('stepForm').style.display    = 'none';
+                        document.getElementById('stepSuccess').style.display = 'block';
+
+                        // Check if a ticket URL was returned
+                        if (result.ticket_url) {
+                            // Guardo la URL en una variable global para el botón
+                            window.lastTicketUrl = result.ticket_url;
+
+                            // Muestro el botón "Imprimir Ticket Pequeño"
+                            var btnPrint = document.getElementById('btnReprintTicket');
+                            if (btnPrint) btnPrint.style.display = 'block';
+                            var btnReceipt = document.getElementById('btnTicketReceipt');
+                            if (btnReceipt) btnReceipt.style.display = 'block';
+                        }
+
+                        if (result.ticket_url_large) {
+                            window.lastTicketUrlLarge = result.ticket_url_large;
+
+                            // Muestro el botón "Imprimir Ticket Grande"
+                            var btnLarge = document.getElementById('btnTicketLarge');
+                            if (btnLarge) btnLarge.style.display = 'block';
+
+                            // Abrir automáticamente el ticket grande tras un breve retraso
+                            setTimeout(function() {
+                                window.open(result.ticket_url_large, '_blank', 'width=600,height=800');
+                            }, 500);
+                        }
+                    } else {
+                        errorDiv.textContent = result.error || 'Ocurrió un error al capturar el pago.';
+                        errorDiv.style.display = 'block';
+                    }
+                });
+            },
+
+            onError: function (err) {
+                console.error('PayPal error:', err);
+                errorDiv.textContent = 'Ocurrió un error con PayPal. Intenta de nuevo.';
+                errorDiv.style.display = 'block';
+            },
+
+            onCancel: function () {
+                errorDiv.textContent = 'Cancelaste el pago. Puedes intentarlo de nuevo.';
+                errorDiv.style.display = 'block';
+            },
+        }).render('#paypal-button-container');
+    };
+
+    // Detectar cuándo se selecciona el método PayPal para inicializar el botón
+    var origSelectMethod = window.selectMethod;
+    window.selectMethod = function (method) {
+        origSelectMethod(method);
+        if (method === 'paypal') {
+            window.initPaypalButton();
+        }
+    };
+})();
+</script>
+@if (session('ticket_url'))
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var modalEl = document.getElementById('paymentModal');
+    var modal = (window.bootstrap && window.bootstrap.Modal)
+        ? new bootstrap.Modal(modalEl)
+        : null;
+    window.lastTicketUrl = "{{ session('ticket_url') }}";
+    window.lastTicketUrlLarge = "{{ session('ticket_url_large') }}";
+    document.getElementById('successMessage').textContent =
+        '¡Tu pago con Stripe fue completado exitosamente! Recibirás un correo de confirmación.';
+    document.getElementById('stepMethod').style.display = 'none';
+    document.getElementById('stepForm').style.display = 'none';
+    document.getElementById('stepSuccess').style.display = 'block';
+    var btnPrint = document.getElementById('btnReprintTicket'); if (btnPrint) btnPrint.style.display = 'block';
+    var btnReceipt = document.getElementById('btnTicketReceipt'); if (btnReceipt) btnReceipt.style.display = 'block';
+    var btnLarge = document.getElementById('btnTicketLarge'); if (btnLarge) btnLarge.style.display = 'block';
+    if (modal) {
+        modal.show();
+    } else {
+        modalEl.classList.add('show');
+        modalEl.style.display = 'block';
+        modalEl.removeAttribute('aria-hidden');
+    }
+    setTimeout(function() {
+        if (window.lastTicketUrlLarge) {
+            window.open(window.lastTicketUrlLarge, '_blank', 'width=600,height=800');
+        } else if (window.lastTicketUrl) {
+            window.open(window.lastTicketUrl, '_blank', 'width=400,height=600');
+        }
+    }, 500);
+});
+</script>
+@endif
 @endpush
+
